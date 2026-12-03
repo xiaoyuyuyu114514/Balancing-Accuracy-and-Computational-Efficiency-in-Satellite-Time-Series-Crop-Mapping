@@ -4,22 +4,22 @@ This repository contains the U-ESTAE and Pro architectures, the original and enh
 
 ## Five-fold checkpoints
 
-The table lists the 12 cosine configurations. Decay runs over epochs 61–100 unless stated. U-ESTAE's final training recipe combines boundary-weighted cross-entropy (E1), 20% GPU temporal dropout (TD20), and spatial flips of the projected feature map. The U-TAE enhanced recipe uses CPU TD20 and input-frame flips. U-ESTAE sizes denote windows × shallow feature channels, followed by the Gaussian window standard deviation.
+U-ESTAE sizes denote windows × shallow feature channels. E1 is boundary-weighted cross-entropy, TD20 is 20% temporal dropout, and Flip is spatial flip augmentation.
 
 | Model | Training recipe | Checkpoints | Test mIoU, mean ± SD (%) | Typical train + val (s/epoch) | Inference (ms/patch) | GFLOPs/patch |
 |---|---|---|---:|---:|---:|---:|
-| U-TAE | CE, epochs 41–100 | [utae_cosine60](weights/five_fold/utae_cosine60/) | 63.66 ± 0.97 | 82.29 | 16.16 | 278.72 |
-| U-TAE enhanced | E1 + CPU TD20 + input flips | [utae_enhanced_flip_cosine40](weights/five_fold/utae_enhanced_flip_cosine40/) | 65.94 ± 1.36 | 85.74 | 16.69 | 278.72 |
-| U-ESTAE 6×16, 60 d | CE | [u_estae_e0_cosine40](weights/five_fold/u_estae_e0_cosine40/) | 59.32 ± 0.93 | 22.77 | 3.05 | 9.69 |
-| U-ESTAE 6×16, 60 d | E1 | [u_estae_6x16_e1_cosine40](weights/five_fold/u_estae_6x16_e1_cosine40/) | 60.74 ± 0.83 | 22.33 | 3.85 | 9.69 |
-| U-ESTAE 6×16, 60 d | E1 + GPU TD20 | [u_estae_6x16_e1_td20_cosine40](weights/five_fold/u_estae_6x16_e1_td20_cosine40/) | 61.31 ± 1.03 | 22.85 | 3.07 | 9.69 |
-| U-ESTAE 6×16, 60 d | Final | [u_estae_6x16_flip_cosine](weights/five_fold/u_estae_6x16_flip_cosine/) | 61.96 ± 1.17 | 20.28 | 3.02 | 9.69 |
-| U-ESTAE 12×24, 60 d | CE | [u_estae_12x24_e0_cosine40](weights/five_fold/u_estae_12x24_e0_cosine40/) | 61.11 ± 1.16 | 29.12 | 4.48 | 12.13 |
-| U-ESTAE 12×24, 60 d | Final | [u_estae_flip_cosine](weights/five_fold/u_estae_flip_cosine/) | 63.64 ± 1.32 | 31.03 | 4.53 | 12.13 |
-| U-ESTAE Pro 24×24, 30 d | CE | [u_estae_pro_24x24_sigma30_e0_cosine40](weights/five_fold/u_estae_pro_24x24_sigma30_e0_cosine40/) | 61.66 ± 1.13 | 38.36 | 6.49 | 15.12 |
-| U-ESTAE Pro 24×24, 30 d | Final | [u_estae_pro_24x24_sigma30](weights/five_fold/u_estae_pro_24x24_sigma30/) | 64.97 ± 0.86 | 37.61 | 6.46 | 15.12 |
-| U-ESTAE Pro 32×32, 60 d | CE | [u_estae_pro_32x32_sigma60_e0_cosine40](weights/five_fold/u_estae_pro_32x32_sigma60_e0_cosine40/) | 62.29 ± 0.55 | 47.11 | 8.54 | 20.19 |
-| U-ESTAE Pro 32×32, 60 d | Final | [u_estae_pro_32x32_sigma60](weights/five_fold/u_estae_pro_32x32_sigma60/) | 65.12 ± 0.98 | 48.35 | 8.59 | 20.19 |
+| U-TAE | Original | [5 folds](weights/five_fold/utae_cosine60/) | 63.66 ± 0.97 | 82.29 | 16.16 | 278.72 |
+| U-TAE | E1 + TD20 + Flip | [5 folds](weights/five_fold/utae_enhanced_flip_cosine40/) | 65.94 ± 1.36 | 85.74 | 16.69 | 278.72 |
+| U-ESTAE 6×16 | Original | [5 folds](weights/five_fold/u_estae_e0_cosine40/) | 59.32 ± 0.93 | 22.77 | 3.05 | 9.69 |
+| U-ESTAE 6×16 | E1 | [5 folds](weights/five_fold/u_estae_6x16_e1_cosine40/) | 60.74 ± 0.83 | 22.33 | 3.85 | 9.69 |
+| U-ESTAE 6×16 | E1 + TD20 | [5 folds](weights/five_fold/u_estae_6x16_e1_td20_cosine40/) | 61.31 ± 1.03 | 22.85 | 3.07 | 9.69 |
+| U-ESTAE 6×16 | E1 + TD20 + Flip | [5 folds](weights/five_fold/u_estae_6x16_flip_cosine/) | 61.96 ± 1.17 | 20.28 | 3.02 | 9.69 |
+| U-ESTAE 12×24 | Original | [5 folds](weights/five_fold/u_estae_12x24_e0_cosine40/) | 61.11 ± 1.16 | 29.12 | 4.48 | 12.13 |
+| U-ESTAE 12×24 | E1 + TD20 + Flip | [5 folds](weights/five_fold/u_estae_flip_cosine/) | 63.64 ± 1.32 | 31.03 | 4.53 | 12.13 |
+| U-ESTAE 24×24 | Original | [5 folds](weights/five_fold/u_estae_pro_24x24_sigma30_e0_cosine40/) | 61.66 ± 1.13 | 38.36 | 6.49 | 15.12 |
+| U-ESTAE 24×24 | E1 + TD20 + Flip | [5 folds](weights/five_fold/u_estae_pro_24x24_sigma30/) | 64.97 ± 0.86 | 37.61 | 6.46 | 15.12 |
+| U-ESTAE 32×32 | Original | [5 folds](weights/five_fold/u_estae_pro_32x32_sigma60_e0_cosine40/) | 62.29 ± 0.55 | 47.11 | 8.54 | 20.19 |
+| U-ESTAE 32×32 | E1 + TD20 + Flip | [5 folds](weights/five_fold/u_estae_pro_32x32_sigma60/) | 65.12 ± 0.98 | 48.35 | 8.59 | 20.19 |
 
 Each fold file contains a CPU state dictionary and the epoch selected by validation mIoU for that test fold. The checkpoint manifest also lists three fixed-learning-rate configurations, per-fold metrics, SHA-256 checksums, training times, and accuracy. The older fixed-LR enhanced U-TAE uses its fold-5 rerun at epoch 79.
 
