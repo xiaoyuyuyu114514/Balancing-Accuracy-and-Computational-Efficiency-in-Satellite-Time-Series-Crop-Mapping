@@ -17,9 +17,9 @@ class DoubleConv(nn.Sequential):
 
 
 class SpatialUNet(nn.Module):
-    def __init__(self, widths=(32, 64, 96, 128), classes=20):
+    def __init__(self, widths=(32, 64, 96, 128), classes=20, input_channels=32):
         super().__init__()
-        self.encoders = nn.ModuleList([DoubleConv(32, widths[0])] + [
+        self.encoders = nn.ModuleList([DoubleConv(input_channels, widths[0])] + [
             DoubleConv(a, b) for a, b in zip(widths[:-1], widths[1:])])
         self.pool = nn.MaxPool2d(2)
         self.ups = nn.ModuleList([
@@ -42,7 +42,7 @@ class SpatialUNet(nn.Module):
 class StateTrendUNet(nn.Module):
     def __init__(self, features=16, windows=6, widths=(32, 64, 96, 128),
                  time_scale=365.0, sigma_days=60.0, ridge=1e-3,
-                 temporal_weighting="joint", summary="both"):
+                 temporal_weighting="joint", summary="both", projection_channels=32):
         super().__init__()
         self.features = features
         self.windows = windows
@@ -62,9 +62,9 @@ class StateTrendUNet(nn.Module):
             nn.Conv2d(features, features, 3, padding=1, groups=features),
             nn.GELU(), nn.Conv2d(features, windows, 1))
         self.compress = nn.Sequential(
-            nn.Conv2d(windows * 2 * features, 32, 1, bias=False),
-            nn.GroupNorm(8, 32), nn.ReLU(inplace=True))
-        self.spatial = SpatialUNet(widths)
+            nn.Conv2d(windows * 2 * features, projection_channels, 1, bias=False),
+            nn.GroupNorm(8, projection_channels), nn.ReLU(inplace=True))
+        self.spatial = SpatialUNet(widths, input_channels=projection_channels)
         self.apply(self._init)
         # Start with the fixed Gaussian prior, then learn content modulation.
         nn.init.zeros_(self.score[-1].weight)

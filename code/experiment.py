@@ -22,16 +22,19 @@ def state_hash(state):
     return h.hexdigest()
 
 
-def segmentation_metrics(cm):
+def segmentation_metrics(cm, *, target_class_iou=False):
     raw=cm.double().cpu().numpy();c=raw.copy();c[19,:]=0;c[:,19]=0
     tp=c.diagonal();u=c.sum(0)+c.sum(1)-tp
     iou=np.divide(tp,u,out=np.full(20,np.nan),where=u>0)
     v=raw.copy();v[19,:]=0;tp2=v.diagonal()[:19];u2=v.sum(0)[:19]+v.sum(1)[:19]-tp2
     iou2=np.divide(tp2,u2,out=np.full(19,np.nan),where=u2>0)
-    return dict(mIoU=float(np.nanmean(iou)*100),accuracy=float(tp.sum()/c.sum()*100),
+    metrics = dict(mIoU=float(np.nanmean(iou)*100),accuracy=float(tp.sum()/c.sum()*100),
         class_IoU=[None if np.isnan(x) else float(x*100) for x in iou],
         target_masked_mIoU=float(np.nanmean(iou2)*100),target_masked_accuracy=float(tp2.sum()/v.sum()*100),
         nonvoid_predicted_void=int(raw[:19,19].sum()))
+    if target_class_iou:
+        metrics["target_masked_class_IoU"] = [float(x * 100) if np.isfinite(x) else None for x in iou2]
+    return metrics
 
 
 def stage(model,dataset,indices,normalizer,folder,phase,epoch,variant='e0',optimizer=None,

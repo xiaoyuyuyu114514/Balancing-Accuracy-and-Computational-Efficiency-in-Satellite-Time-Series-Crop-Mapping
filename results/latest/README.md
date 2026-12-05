@@ -4,21 +4,23 @@ Updated December 6, 2026.
 
 ## PASTIS five-fold evaluation
 
-| Model | Configuration (K, C, σ, P) | Test mIoU, mean ± SD (%) | OA (%) | GFLOPs per patch |
-|---|---|---:|---:|---:|
-| U-TAE (original) | — | 63.66 ± 0.97 | 83.56 | 140.49 |
-| U-TAE (enhanced) | — | 65.94 ± 1.36 | 84.24 | 140.49 |
-| U-ESTAE Light | (6, 16, 60, 32) | 61.96 ± 1.17 | 83.14 | 5.07 |
-| U-ESTAE Medium | (12, 24, 60, 64) | 64.53 ± 1.20 | 83.88 | 7.50 |
-| U-ESTAE High | (24, 24, 30, 64) | 65.13 ± 1.28 | 84.14 | 10.05 |
+| Model | Configuration (K, C, P) | σ (days) | Test mIoU, mean ± SD (%) | OA (%) | GFLOPs per patch |
+|---|---|---:|---:|---:|---:|
+| U-TAE | — | — | 63.66 ± 0.97 | 83.56 | 140.49 |
+| U-TAE-E+ | — | — | 65.94 ± 1.36 | 84.24 | 140.49 |
+| U-ESTAE-Light | (6, 16, 32) | 60 | 61.96 ± 1.17 | 83.14 | 5.07 |
+| U-ESTAE-Medium | (12, 24, 64) | 60 | 64.53 ± 1.20 | 83.88 | 7.50 |
+| U-ESTAE-High | (24, 24, 64) | 30 | 65.13 ± 1.28 | 84.14 | 10.05 |
 
 K is the number of temporal windows, C is the number of shallow feature channels, σ is the window standard deviation in days, and P is the projection width. Light, Medium, and High use E1, 20% temporal dropout, and spatial flips. Five-fold results give equal weight to each held-out fold. SD is the sample standard deviation. Timing columns in the CSV give training and validation separately. GFLOPs use the same 46-date, 128 × 128 input and operator counting convention across models.
+
+The [model table and checkpoint links](../../README.md#five-fold-checkpoints) give the CLI identifiers and the five weights for each paper model.
 
 - [100-epoch results workbook](PASTIS_100_epoch_results.xlsx)
 - [Five-fold summaries for 23 configurations](pastis_five_fold.csv)
 - [115 held-out fold records](pastis_five_fold_per_fold.csv)
 
-The archive includes the completed original U-ESTAE (32, 32, 22.5, 32) configuration, with a five-fold test mIoU of 61.57 ± 1.27%.
+The archive includes the original U-ESTAE (32, 32, 32) with σ = 22.5 days and a five-fold test mIoU of 61.57 ± 1.27%.
 
 ## PASTIS missing-date evaluation
 
@@ -45,3 +47,4 @@ The cloud-filtered ≥16-date cohort has 618 patches across ten regions. The clo
 - [Paired ensemble metrics for all ten regions and the pooled cohort](external_ten_regions/paired_ensemble_comparison.csv)
 - [Cloud-filtered results, including per-fold scores, class IoU, and confusion counts](external_ten_regions/filtered_results.json)
 - [Cloud-restored results, including per-fold scores, class IoU, and confusion counts](external_ten_regions/cloud_restored_results.json)
+- [Per-date, per-band radiometric coefficients](external_ten_regions/calibration.json)

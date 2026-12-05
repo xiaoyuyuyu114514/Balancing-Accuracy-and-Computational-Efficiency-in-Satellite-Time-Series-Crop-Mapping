@@ -45,7 +45,7 @@ def confusion_add(matrix, pred, label):
 
 
 @torch.inference_mode()
-def score_pastis(model, dataset, samples, choices):
+def score_pastis(model, dataset, samples, choices, *, per_class=False):
     tiles = [row["TILE"].upper() for row in dataset.rows]
     class Selected:
         def __getitem__(self, i):
@@ -63,10 +63,11 @@ def score_pastis(model, dataset, samples, choices):
             x, dates, valid, y = norm(batch)
             logits = model(x, batch_positions=dates, valid_mask=valid)
             confusion_add(matrix, logits.argmax(dim=1), y)
-    return segmentation_metrics(matrix)["target_masked_mIoU"]
+    metrics = segmentation_metrics(matrix, target_class_iou=per_class)
+    return (metrics["target_masked_mIoU"], metrics.get("target_masked_class_IoU"))
 
 
-def evaluate_pastis(name, protocol, cases, seen, save, limit=None):
+def evaluate_pastis(name, protocol, cases, seen, save, limit=None, *, per_class=False):
     plan = protocol["pastis_plan"]
     for fold in FOLDS:
         todo = [(repeat, percent) for repeat, percent in cases if (fold, repeat, percent) not in seen]
@@ -81,8 +82,11 @@ def evaluate_pastis(name, protocol, cases, seen, save, limit=None):
         model = network(name, fold)
         for repeat, percent in todo:
             indices = retained_orders(plan, repeat, percent) if percent else None
-            score = score_pastis(model, dataset, samples, indices)
-            save(dict(fold=fold, repeat=repeat, missing_pct=percent, mIoU=score))
+            score, class_iou = score_pastis(model, dataset, samples, indices, per_class=per_class)
+            row = dict(fold=fold, repeat=repeat, missing_pct=percent, mIoU=score)
+            if per_class:
+                row["class_iou_pct"] = class_iou
+            save(row)
         del samples, model
         torch.cuda.empty_cache()
 
@@ -182,12 +186,16 @@ def evaluate_external(name, protocol, cases, seen, save, roots, limit=None):
 def main():
     protocol = read(PROTOCOL)
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--model", required=True, choices=protocol["models"])
+    manifest = read(WEIGHTS.parents[1] / "results" / "five_fold_checkpoints.json")
+    parser.add_argument("--model", required=True, choices=manifest)
     parser.add_argument("--external", type=Path, nargs=2, metavar=("BEAUCE", "ANGERS"),
                         help="Extracted regional archive folders. Without this option, evaluate PASTIS.")
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--per-class", action="store_true", help="Save the 19 PASTIS class IoU values for each run")
     parser.add_argument("--smoke", action="store_true", help="Evaluate two patches per fold or region at 0%% and 90%%.")
     args = parser.parse_args()
+    if args.external and args.per_class:
+        parser.error("--per-class applies to the PASTIS evaluation")
     if not torch.cuda.is_available() or not torch.cuda.is_bf16_supported():
         parser.error("Published evaluation uses CUDA and BF16")
     torch.set_num_threads(4)
@@ -195,6 +203,10 @@ def main():
     data = read(args.output) if args.output.is_file() else dict(**identity, runs=[])
     if any(data[k] != v for k, v in identity.items()):
         parser.error("The output file belongs to a different run")
+    if data.get("per_class", False) != args.per_class and args.output.is_file():
+        parser.error("The output file uses different per-class settings")
+    if args.per_class:
+        data["per_class"] = True
     args.output.parent.mkdir(parents=True, exist_ok=True)
     cases = [(0, 0), (1, 90)] if args.smoke else [(0, 0), *product(range(1, 11), range(10, 91, 10))]
     seen = {(r.get("fold"), r["repeat"], r["missing_pct"]) for r in data["runs"]}
@@ -211,7 +223,7 @@ def main():
     if args.external:
         evaluate_external(*params, dict(zip(("Beauce", "Angers"), args.external)), limit)
     else:
-        evaluate_pastis(*params, limit)
+        evaluate_pastis(*params, limit, per_class=args.per_class)
 
 if __name__ == "__main__":
     main()

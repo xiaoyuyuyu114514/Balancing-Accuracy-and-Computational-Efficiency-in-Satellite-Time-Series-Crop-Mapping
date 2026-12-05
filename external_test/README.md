@@ -2,6 +2,8 @@
 
 This independent test set contains 162 georeferenced 128 × 128 Sentinel-2 time-series patches at 10 m resolution. It includes 64 patches from Beauce and 98 from Angers. The optical observations span 2018–2019. Crop labels are derived from the 2019 French Registre Parcellaire Graphique (RPG) and mapped to the PASTIS class IDs.
 
+The [latest ten-region evaluation](../results/latest/README.md#ten-region-external-evaluation) reports the paired comparison of quality-filtered and restored sequences on 618 patches. The archives below contain the quality-filtered Beauce and Angers data.
+
 Download the archives and SHA-256 checksums from the [dataset release](https://github.com/xiaoyuyuyu114514/Balancing-Accuracy-and-Computational-Efficiency-in-Satellite-Time-Series-Crop-Mapping/releases/tag/external-test-v1.0). Each regional archive includes the following files:
 
 | File | Contents |
@@ -23,10 +25,10 @@ From the code repository root, after extracting the Beauce archive:
 
 ```bash
 python external_test/prepare_sequence.py beauce/patches/beauce_r0000_c0000.npz runs/beauce_example.npz
-python code/predict_cv.py --model u_estae --sequence runs/beauce_example.npz --output runs/beauce_prediction.npy
+python code/predict_cv.py --model u_estae_pro_24x24_sigma30_proj64 --sequence runs/beauce_example.npz --output runs/beauce_prediction.npy
 ```
 
-Set `PASTIS_ROOT` as in the [main README](../README.md) so inference can load `NORM_S2_patch.json`. For evaluation, compare the prediction with `beauce/labels_audited/beauce_r0000_c0000.npy`. The other model options are `utae` and `utae_enhanced`.
+Set `PASTIS_ROOT` as in the [main README](../README.md) so inference can load `NORM_S2_patch.json`. For evaluation, compare the prediction with `beauce/labels_audited/beauce_r0000_c0000.npy`. The [model table](../README.md#five-fold-checkpoints) lists the Light, Medium, High, and U-TAE model IDs.
 
 ## Data sources and terms
 

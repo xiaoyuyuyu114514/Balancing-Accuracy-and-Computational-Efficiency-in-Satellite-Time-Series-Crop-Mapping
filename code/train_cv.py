@@ -8,7 +8,8 @@ import numpy as np
 import torch
 
 from cv_models import (COSINE_START, FLIP_TRAINING, FOLDS, INPUT_FLIPS, PROJECTED_FLIPS,
-                       TRAINING_VARIANTS, UESTAE_ARCHITECTURES, build_model, fold_split, learning_rate)
+                       PROJECTION_REFERENCES, TRAINING_VARIANTS, UESTAE_ARCHITECTURES,
+                       build_model, fold_split, learning_rate)
 from experiment import save, stage
 from fast_data import GPUNormalizer, RawPastis
 from reference_model import StateTrendUNet
@@ -22,7 +23,8 @@ LR = .001
 def initial_model(name):
     if name not in UESTAE_ARCHITECTURES:
         return build_model(name)
-    reference = StateTrendUNet().state_dict()
+    source = PROJECTION_REFERENCES.get(name)
+    reference = (initial_model(source) if source else StateTrendUNet()).state_dict()
     torch.manual_seed(SEED)
     model = build_model(name)
     with torch.no_grad():
@@ -62,6 +64,9 @@ def main():
     config = dict(model=args.model, folds=dict(train=train_folds, val=val_fold, test=test_fold),
                   epochs=EPOCHS, seed=SEED, batch_size=2, lr=LR, optimizer="Adam",
                   training_variant=TRAINING_VARIANTS[args.model])
+    if args.model in PROJECTION_REFERENCES:
+        k,c,sigma,p = UESTAE_ARCHITECTURES[args.model]
+        config.update(windows=k, features=c, sigma_days=sigma, projection_channels=p)
     validation_start = args.validation_start or (51 if args.model in COSINE_START else 1)
     if args.validation_start is None and args.model == FLIP_TRAINING and test_fold == 5:
         validation_start = 1
@@ -128,9 +133,14 @@ def main():
     test_metrics, confusion = stage(model, test, test_indices, norms[2], folder, "test", best["epoch"])
     save(folder / "test_metrics.json", test_metrics)
     np.save(folder / "confusion_test.npy", confusion)
+    train_seconds = sum(r["train"]["seconds"] for r in history)
+    validation_times = [r["val"]["seconds"] for r in history if "mIoU" in r["val"]]
+    val_seconds = sum(validation_times)
     save(folder / "completed.json", dict(status="completed", epochs=EPOCHS, best_epoch=best["epoch"],
-         val=best["val"], test=test_metrics, validation_epochs=EPOCHS-validation_start+1,
-         mean_train_val_seconds_per_epoch=sum(r["train"]["seconds"]+r["val"]["seconds"] for r in history)/EPOCHS))
+         val=best["val"], test=test_metrics, validation_epochs=len(validation_times),
+         mean_train_seconds_per_epoch=train_seconds/EPOCHS,
+         mean_validation_seconds_per_epoch=val_seconds/len(validation_times),
+         mean_train_val_seconds_per_epoch=(train_seconds+val_seconds)/EPOCHS))
     print(f"Test fold {test_fold}, epoch {best['epoch']}: mIoU {test_metrics['mIoU']:.2f}%", flush=True)
 
 
