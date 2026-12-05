@@ -2,6 +2,10 @@
 
 This repository contains the U-ESTAE and Pro architectures, the original and enhanced U-TAE recipes, and 75 inference checkpoints for 15 completed PASTIS five-fold configurations.
 
+## Latest results
+
+The [results archive](results/latest/README.md) contains the [100-epoch workbook](results/latest/PASTIS_100_epoch_results.xlsx), [23 five-fold configurations](results/latest/pastis_five_fold.csv), [PASTIS missing-date curves](results/latest/pastis_missing_dates/overall_curves.csv), and the [paired ten-region external comparison](results/latest/external_ten_regions/paired_ensemble_comparison.csv). The checkpoint table below documents the weights available in this repository.
+
 ## Five-fold checkpoints
 
 U-ESTAE sizes denote windows × shallow feature channels. E1 is boundary-weighted cross-entropy, TD20 is 20% temporal dropout, and Flip is spatial flip augmentation.
@@ -28,6 +32,8 @@ Each fold file contains a CPU state dictionary and the epoch selected by validat
 - [Single-fold U-ESTAE ablations](results/uestae_ablations.json)
 
 Typical train + validation time is the sum of the central 50% means of the training durations and epoch-51–100 validation durations in each fold, averaged across folds. This estimates one validation per epoch even for runs that skipped early validation. The manifest also retains actual train + validation times. Latency is the median of per-fold latency medians for a BF16, 46-date, 128 × 128 patch, excluding data loading. GFLOPs are estimated for the same input using 2 FLOPs per multiply–accumulate, PyTorch-supported operator counts, and transposed-convolution MACs. Normalization and some elementwise operations are excluded.
+
+The checkpoint table uses the historical profiler estimates. The latest archive uses the unified operator counting convention from the 100-epoch workbook.
 
 ## U-ESTAE components
 
