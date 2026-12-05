@@ -64,7 +64,7 @@ python code/predict_cv.py --model u_estae_pro_24x24_sigma30_proj64 --sequence in
 
 ## Training
 
-`train_cv.py` runs the main recipes for 100 epochs with Adam, initial LR 0.001, batch size 2, seed 1, and validation mIoU checkpoint selection. Light, Medium, High, and U-TAE-E+ begin cosine decay at epoch 61. The released original U-TAE baseline begins cosine decay at epoch 41. Both schedules reach 0.0001 at epoch 100 and save the training state at epoch 60. The portable trainer uses bounded prefetch and requires a CUDA GPU with BF16 support. Reported timings use the original training pipeline on an NVIDIA GeForce RTX 5080.
+The main training schedule in Section 4.5 of the report uses Adam for 100 epochs with a batch size of 2. The learning rate stays at 0.001 through epoch 60, then follows cosine decay from epoch 61 to 0.0001 at epoch 100. The [checkpoint manifest](results/five_fold_checkpoints.json) gives the recorded training settings for each released checkpoint set. The portable trainer uses bounded prefetch and requires a CUDA GPU with BF16 support. Reported timings use the original training pipeline on an NVIDIA GeForce RTX 5080.
 
 ```bash
 python code/train_cv.py --model u_estae_pro_24x24_sigma30_proj64 --test-fold 1
