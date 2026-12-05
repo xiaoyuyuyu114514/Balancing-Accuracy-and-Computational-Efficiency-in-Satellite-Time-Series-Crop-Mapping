@@ -16,7 +16,14 @@ from experiment import save
 CALIBRATION = Path(__file__).resolve().parents[1] / "results/latest/external_ten_regions/calibration.json"
 
 
-def read_region(root, records, calendar, bands):
+def selected_dates(record, quality_filtered):
+    dates = record["previous_dates"] if quality_filtered else record["dates"]
+    if dates != sorted(set(dates)) or not set(dates) <= set(record["dates"]):
+        raise ValueError(f"Invalid selected dates in {record['file']}")
+    return dates
+
+
+def read_region(root, records, calendar, bands, *, quality_filtered=False):
     indexes = {day: index for index, day in enumerate(calendar)}
     samples = []
     for record in records:
@@ -32,7 +39,11 @@ def read_region(root, records, calendar, bands):
             raise ValueError(f"Unexpected input shape in {record['file']}")
         if not np.all(labels[h:, :] == 19) or not np.all(labels[:, w:] == 19):
             raise ValueError(f"Padding must have void labels in {record['file']}")
-        samples.append((raw, np.array([indexes[day] for day in dates]), labels, (h, w)))
+        chosen = selected_dates(record, quality_filtered)
+        if chosen != dates:
+            by_date = {day: i for i, day in enumerate(dates)}
+            raw = raw[[by_date[day] for day in chosen]]
+        samples.append((raw, np.array([indexes[day] for day in chosen]), labels, (h, w)))
     return samples
 
 
@@ -49,6 +60,8 @@ def main():
                         help="Manifest with patch paths, dates, regions and unpadded shapes")
     parser.add_argument("--calibration", default=CALIBRATION, type=Path)
     parser.add_argument("--minimum-dates", type=int, default=1)
+    parser.add_argument("--quality-filtered", action="store_true",
+                        help="Use each patch's published previous_dates to reproduce quality screening")
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
     if args.minimum_dates < 1:
@@ -60,7 +73,7 @@ def main():
 
     patches = defaultdict(list)
     for record in read(args.manifest)["patches"]:
-        if "file" in record and len(record["dates"]) >= args.minimum_dates:
+        if "file" in record and len(selected_dates(record, args.quality_filtered)) >= args.minimum_dates:
             patches[record["region"]].append(record)
     if not patches:
         parser.error("The manifest contains no patches with enough dates")
@@ -75,7 +88,8 @@ def main():
         calendar = sorted(region_calibration)
         coefficient = torch.tensor([region_calibration[day] for day in calendar],
                                    dtype=torch.float32, device="cuda")
-        observations = read_region(args.manifest.parent, records, calendar, calibration["bands"])
+        observations = read_region(args.manifest.parent, records, calendar, calibration["bands"],
+                                   quality_filtered=args.quality_filtered)
         matrix, boundary = score_external(members, (observations, coefficient), calendar, ())
         regional[region] = scores(matrix, boundary, len(records))
         pool += matrix
@@ -85,6 +99,7 @@ def main():
     combined = scores(pool, pooled_boundaries, sum(map(len,patches.values())))
     args.output.parent.mkdir(parents=True, exist_ok=True)
     save(args.output, dict(model=PAPER_MODELS[args.model], minimum_dates=args.minimum_dates,
+                           observation_protocol="quality-filtered" if args.quality_filtered else "manifest dates",
                            regions=regional, combined=combined))
 
 

@@ -2,7 +2,27 @@
 
 This repository contains the U-ESTAE architecture, the original and enhanced U-TAE recipes, and 115 inference checkpoints for 23 completed 100-epoch PASTIS five-fold configurations.
 
-## Latest results
+## U-ESTAE architecture
+
+![U-ESTAE architecture, from shallow encoding through temporal aggregation to the spatial U-Net](figures/u-estae-architecture.png)
+
+The temporal encoder summarizes each date window with a weighted state and trend. The spatial U-Net operates on the projected summary.
+
+## Main results
+
+| Model | PASTIS mIoU (%, mean ± SD) | GFLOPs per patch | Inference (ms/patch) | External mIoU (%) |
+|---|---:|---:|---:|---:|
+| U-TAE | 63.66 ± 0.97 | 140.49 | 16.15 | 57.35 |
+| U-TAE-E+ | 65.94 ± 1.36 | 140.49 | 17.04 | 59.38 |
+| U-ESTAE-Light | 61.96 ± 1.17 | 5.07 | 3.02 | 56.41 |
+| U-ESTAE-Medium | 64.53 ± 1.20 | 7.50 | 4.53 | 59.03 |
+| U-ESTAE-High | 65.13 ± 1.28 | 10.05 | 6.45 | 60.57 |
+
+The PASTIS scores and inference times summarize five held-out folds. External mIoU pools the 618 patches across ten regions using each model's five-checkpoint soft vote and all eligible downloaded observation dates.
+
+![PASTIS test mIoU versus compute and inference latency for fold 5](figures/pastis-fold5-accuracy-efficiency.png)
+
+The accuracy–efficiency figure compares models on PASTIS test fold 5 (Figure 4 in the paper).
 
 The [results archive](results/latest/README.md) contains the [100-epoch workbook](results/latest/PASTIS_100_epoch_results.xlsx), [23 five-fold configurations](results/latest/pastis_five_fold.csv), [PASTIS missing-date curves](results/latest/pastis_missing_dates/overall_curves.csv), and the [paired ten-region external comparison](results/latest/external_ten_regions/paired_ensemble_comparison.csv).
 
@@ -92,13 +112,14 @@ python code/evaluate_outages.py --model u_estae_pro_24x24_sigma30_proj64 --per-c
 
 The five models compare quality-filtered sequences with all available candidate observations on the same 618 patches. Each model averages pixel class probabilities from its own five fold checkpoints. The all-region score uses pooled confusion counts. Boundary F1 uses a 1-pixel tolerance. Boundary and interior error rates use the reference boundary band within 2 pixels and its complement.
 
-Use a prepared manifest containing `patches` with region, file, dates, and unpadded shape. NPZ files contain `s2`, `dates`, `bands`, and the audited `labels`. The manifest can also point to a separate `audited_label_file`. The evaluator uses the [ten-region radiometric coefficients](results/latest/external_ten_regions/calibration.json) and the PASTIS normalization statistics.
+Extract the [ten-region external test dataset](external_test/README.md) into one directory and place the shared manifest and calibration file beside `patches/`. Use the same manifest for both evaluations. Each patch's `previous_dates` list reproduces the earlier cloud screening.
 
 ```bash
-python code/evaluate_external.py --model u_estae_pro_24x24_sigma30_proj64 --manifest external_restored/manifest.json --output runs/high_external.json
+python code/evaluate_external.py --model u_estae_pro_24x24_sigma30_proj64 --manifest external/manifest.json --calibration external/calibration.json --output runs/high_external_all_dates.json
+python code/evaluate_external.py --model u_estae_pro_24x24_sigma30_proj64 --manifest external/manifest.json --calibration external/calibration.json --quality-filtered --minimum-dates 16 --output runs/high_external_filtered.json
 ```
 
-See the [paired ten-region results](results/latest/external_ten_regions/paired_ensemble_comparison.csv) and the [historical Beauce and Angers missing-date results](results/temporal_dropout/external_summary.json).
+See the [paired ten-region results](results/latest/external_ten_regions/paired_ensemble_comparison.csv).
 
 ## Earlier single-fold files
 
@@ -106,6 +127,8 @@ The original `code/predict.py`, `code/train_boundary.py`, and their two checkpoi
 
 ## Data and attribution
 
-Download the PASTIS benchmark from [Zenodo](https://doi.org/10.5281/zenodo.5012942). The [external test dataset release](https://github.com/xiaoyuyuyu114514/Balancing-Accuracy-and-Computational-Efficiency-in-Satellite-Time-Series-Crop-Mapping/releases/tag/external-test-v1.0) contains the 162 Beauce and Angers patches, audited labels, and checksums. The [external dataset guide](external_test/README.md) documents its preparation. The [results archive](results/latest/README.md) also covers all ten external regions.
+Download the [PASTIS benchmark from Zenodo](https://doi.org/10.5281/zenodo.5012942). The [ten-region external dataset guide](external_test/README.md) describes the 618 Sentinel-2 sequences, their audited labels, and the original data sources.
 
-The U-TAE implementation is derived from [utae-paps](https://github.com/VSainteuf/utae-paps), with its MIT license in [`code/src/LICENSE`](code/src/LICENSE). The optional earlier Lovász variants use [LovaszSoftmax](https://github.com/bermanmaxim/LovaszSoftmax), with its license in [`code/LOVASZ_LICENSE`](code/LOVASZ_LICENSE).
+## License
+
+The original software is available under the [MIT License](LICENSE). The [third-party notices](THIRD_PARTY_NOTICES.md) list upstream software licenses and the terms for Sentinel-2, RPG, and PASTIS data.

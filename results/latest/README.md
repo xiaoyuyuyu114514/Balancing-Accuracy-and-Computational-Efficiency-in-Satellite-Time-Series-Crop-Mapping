@@ -42,7 +42,7 @@ Each model averages the class probabilities from its own five checkpoints. The p
 | U-ESTAE Medium | 58.33 | 59.03 | +0.69 |
 | U-ESTAE High | 60.76 | 60.57 | −0.19 |
 
-The cloud-filtered ≥16-date cohort has 618 patches across ten regions. The cloud-filtered ≥24-date subset has 484 patches across nine regions. The paired comparison always uses the 618-patch cohort. All-region mIoU is computed from pooled confusion counts. Changes use unrounded scores.
+The cloud-filtered ≥16-date cohort has 618 patches across ten regions. The cloud-filtered ≥24-date subset has 484 patches across nine regions. The paired comparison always uses the 618-patch cohort. All-region mIoU is computed from pooled confusion counts. Changes use unrounded scores. [Dataset and evaluation guide](../../external_test/README.md)
 
 - [Paired ensemble metrics for all ten regions and the pooled cohort](external_ten_regions/paired_ensemble_comparison.csv)
 - [Cloud-filtered results, including per-fold scores, class IoU, and confusion counts](external_ten_regions/filtered_results.json)
