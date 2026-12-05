@@ -127,7 +127,7 @@ The original `code/predict.py`, `code/train_boundary.py`, and their two checkpoi
 
 ## Data and attribution
 
-Download the [PASTIS benchmark from Zenodo](https://doi.org/10.5281/zenodo.5012942). The [ten-region external dataset guide](external_test/README.md) describes the 618 Sentinel-2 sequences, their audited labels, and the original data sources.
+Download the [PASTIS benchmark from Zenodo](https://doi.org/10.5281/zenodo.5012942) and the [ten-region external dataset from GitHub Releases](https://github.com/xiaoyuyuyu114514/Balancing-Accuracy-and-Computational-Efficiency-in-Satellite-Time-Series-Crop-Mapping/releases/tag/external-ten-regions-v1.0). The [external dataset guide](external_test/README.md) describes the 618 Sentinel-2 sequences, their audited labels, and the original data sources.
 
 ## License
 

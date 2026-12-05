@@ -4,7 +4,7 @@ The dataset contains 618 georeferenced 128 × 128 Sentinel-2 time-series patches
 
 ## Files
 
-The full dataset is being prepared for public download. The package consists of ten regional ZIP archives and three shared files. Verify the downloads with `sha256sum -c SHA256SUMS.txt` before extracting. Extract all archives into one directory and place `manifest.json` and `calibration.json` next to `patches/`. To evaluate only one region, extract its archive, use its `manifest-<region>.json`, and supply the shared calibration file.
+Download the ten regional ZIP archives and three shared files from the [dataset release](https://github.com/xiaoyuyuyu114514/Balancing-Accuracy-and-Computational-Efficiency-in-Satellite-Time-Series-Crop-Mapping/releases/tag/external-ten-regions-v1.0). Verify the downloads with `sha256sum -c SHA256SUMS.txt` before extracting. Extract all archives into one directory and place `manifest.json` and `calibration.json` next to `patches/`. To evaluate only one region, extract its archive, use its `manifest-<region>.json`, and supply the shared calibration file.
 
 | Path | Contents |
 |---|---|
