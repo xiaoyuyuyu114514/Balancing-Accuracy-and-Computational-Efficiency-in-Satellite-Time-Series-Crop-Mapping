@@ -10,7 +10,7 @@ The [results archive](results/latest/README.md) contains the [100-epoch workbook
 
 The report uses `(K, C, P)` in model names. K is the number of temporal windows, C is the number of shallow feature channels, P is the projection width, and σ is the Gaussian window standard deviation in days. E+ combines boundary-weighted cross-entropy (E1), 20% temporal dropout (TD20), and spatial flipping.
 
-| Model in the report | (K, C, P) | σ (days) | Aggregated channels 2KC | CLI model ID | Five-fold weights |
+| Model in the report | (K, C, P) | σ (days) | Aggregated channels 2KC | Checkpoint model ID | Five-fold weights |
 |---|---:|---:|---:|---|---|
 | U-TAE | — | — | — | `utae_cosine60` | [Folds 1–5](weights/five_fold/utae_cosine60/) |
 | U-TAE-E+ | — | — | — | `utae_enhanced_flip_cosine40` | [Folds 1–5](weights/five_fold/utae_enhanced_flip_cosine40/) |
@@ -66,7 +66,10 @@ python code/predict_cv.py --model u_estae_pro_24x24_sigma30_proj64 --sequence in
 
 The main training schedule in Section 4.5 of the report uses Adam for 100 epochs with a batch size of 2. The learning rate stays at 0.001 through epoch 60, then follows cosine decay from epoch 61 to 0.0001 at epoch 100. The [checkpoint manifest](results/five_fold_checkpoints.json) gives the recorded training settings for each released checkpoint set. The portable trainer uses bounded prefetch and requires a CUDA GPU with BF16 support. Reported timings use the original training pipeline on an NVIDIA GeForce RTX 5080.
 
+Use `utae_cosine40` to train original U-TAE with the epoch-61 schedule. Its `current_training_recipe` in the manifest specifies the schedule for new runs. The `recipe` entry records the training settings of the released baseline checkpoints.
+
 ```bash
+python code/train_cv.py --model utae_cosine40 --test-fold 1
 python code/train_cv.py --model u_estae_pro_24x24_sigma30_proj64 --test-fold 1
 python code/train_cv.py --model u_estae_12x24_sigma60_proj64 --test-fold 1
 python code/train_cv.py --model utae_enhanced_flip_cosine40 --test-fold 5

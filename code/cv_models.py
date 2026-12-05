@@ -32,6 +32,7 @@ TRAINING_VARIANTS = {
     "utae_enhanced": "e1_td20",
     "u_estae": "e1_td20_gpu",
     "utae_cosine60": "e0",
+    "utae_cosine40": "e0",
     "utae_enhanced_flip_cosine40": "e1_td20",
     "u_estae_flip_cosine": "e1_td20_gpu",
     "u_estae_e0_cosine60": "e0",
@@ -49,6 +50,7 @@ TRAINING_VARIANTS = {
 }
 COSINE_START = {
     "utae_cosine60": 41,
+    "utae_cosine40": 61,
     "u_estae_flip_cosine": 61,
     "u_estae_e0_cosine60": 41,
     "u_estae_e0_cosine40": 61,
@@ -96,6 +98,6 @@ def build_model(name):
     if name in UESTAE_ARCHITECTURES:
         windows, features, sigma, projection = UESTAE_ARCHITECTURES[name]
         return StateTrendUNet(windows=windows, features=features, sigma_days=sigma, projection_channels=projection)
-    if name in ("utae", "utae_enhanced", "utae_cosine60", "utae_enhanced_flip_cosine40"):
+    if name in ("utae", "utae_enhanced", "utae_cosine60", "utae_cosine40", "utae_enhanced_flip_cosine40"):
         return get_model("utae")
     raise ValueError(f"Unknown model: {name}")
